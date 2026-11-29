@@ -30,6 +30,9 @@
 		<java.version>21</java.version>
 		<jacoco.version>0.8.14</jacoco.version>
 		<jacoco.minimo>0.80</jacoco.minimo>
+		<!-- Seguridad (OSV-Scanner): versiones corregidas por encima de las del parent 4.0.8 -->
+		<tomcat.version>11.0.25</tomcat.version>
+		<jackson-bom.version>3.1.7</jackson-bom.version>
 	</properties>
 	<dependencies>
 		<dependency>
