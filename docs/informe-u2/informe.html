@@ -120,6 +120,8 @@ figcaption b { color:#0f6b5c; }
 <tr><td>#5</td><td><code>feature/rendimiento</code> → develop</td><td>Plan JMeter y <code>rendimiento.yml</code></td><td>Criterio de aceptación cumplido (error &lt; 1 %, p95 &lt; 1 s)</td></tr>
 <tr><td>#6</td><td>develop → <code>main</code></td><td>Release 1.0.0</td><td>Todos los PR anteriores integrados; se etiqueta <code>v1.0.0</code></td></tr></table>
 <p><code>main</code> queda protegida: exige pull request, impide <i>force push</i> y exige que pasen los checks de CI. Como el trabajo es individual, los PR los revisé yo con la lista de criterios de la política; la aprobación de un compañero queda como regla para cuando el repositorio tenga más integrantes.</p>
+<p>Después de la v1.0.0 entraron cuatro PR más por el mismo camino: #7 y #8 (este informe) y #9 y #10 (ajuste del job de SonarCloud).</p>
+<figure><img src="../evidencias-u2/t-prs.png" style="width:82%"><figcaption><b>Captura A.</b> Los 10 pull requests fusionados: el trabajo entra a <code>develop</code> desde ramas propias y solo <code>develop</code> entra a <code>main</code>.</figcaption></figure>
 
 <h2><span class="n">3</span>Integración continua</h2>
 <p><code>ci.yml</code> se ejecuta en cada push a <code>main</code>, <code>develop</code>, <code>feature/**</code> y <code>fix/**</code>, y en cada pull request hacia <code>main</code> o <code>develop</code>. Los tres primeros jobs corren en paralelo; SonarCloud espera a los dos primeros porque necesita sus reportes de cobertura.</p>
@@ -130,20 +132,20 @@ figcaption b { color:#0f6b5c; }
 <tr><td>SonarCloud · quality gate</td><td>Analiza Java y TypeScript con la cobertura de los dos jobs anteriores y espera el veredicto del quality gate (<code>sonar.qualitygate.wait=true</code>).</td><td>Descarga los dos artefactos</td></tr></table>
 
 <div class="g2">
-<figure><div class="crop" style="height:62mm"><img src="../evidencias-u2/gh-ci-fallido.png"></div><figcaption><b>Captura A.</b> Run #5 en <code>feature/ci-calidad</code>: falla el job de dependencias.</figcaption></figure>
-<figure><div class="crop" style="height:62mm"><img src="../evidencias-u2/gh-ci-exitoso.png"></div><figcaption><b>Captura B.</b> Mismo pipeline en <code>fix/dependencias-vulnerables</code>: todo en verde.</figcaption></figure>
+<figure><div class="crop" style="height:62mm"><img src="../evidencias-u2/gh-ci-fallido.png"></div><figcaption><b>Captura B.</b> Run #5 en <code>feature/ci-calidad</code>: falla el job de dependencias.</figcaption></figure>
+<figure><div class="crop" style="height:62mm"><img src="../evidencias-u2/gh-ci-exitoso.png"></div><figcaption><b>Captura C.</b> Mismo pipeline en <code>fix/dependencias-vulnerables</code>: todo en verde.</figcaption></figure>
 </div>
 
 <h3>Una falla real, su causa y su corrección</h3>
 <table><tr><th style="width:16%">Paso</th><th>Qué pasó</th></tr>
 <tr><td>1 · Falso verde</td><td>La primera versión del job escaneaba <code>backend/pom.xml</code> y respondía «No issues found». Al leer el log apareció <code>Filtered 9 local/unscannable package/s</code>: el <code>pom.xml</code> no declara versiones porque las hereda de <code>spring-boot-starter-parent</code>, así que el escáner descartó todo y <b>no revisó nada</b>.</td></tr>
-<tr><td>2 · Falla</td><td>Se cambió el job para escanear un SBOM generado por Maven con las versiones reales. El run #5 terminó en <span class="mal">rojo</span>: 11 vulnerabilidades, 4 críticas en <code>tomcat-embed-core 11.0.24</code> (Captura H).</td></tr>
-<tr><td>3 · Corrección</td><td>Rama <code>fix/dependencias-vulnerables</code> (PR #3): <code>tomcat.version=11.0.25</code> y <code>jackson-bom.version=3.1.7</code> en el <code>pom.xml</code>. Las 61 pruebas siguen pasando y el job vuelve a <span class="ok">verde</span> (Captura B).</td></tr></table>
+<tr><td>2 · Falla</td><td>Se cambió el job para escanear un SBOM generado por Maven con las versiones reales. El run #5 terminó en <span class="mal">rojo</span>: 11 vulnerabilidades, 4 críticas en <code>tomcat-embed-core 11.0.24</code> (Captura K).</td></tr>
+<tr><td>3 · Corrección</td><td>Rama <code>fix/dependencias-vulnerables</code> (PR #3): <code>tomcat.version=11.0.25</code> y <code>jackson-bom.version=3.1.7</code> en el <code>pom.xml</code>. Las 61 pruebas siguen pasando y el job vuelve a <span class="ok">verde</span> (Captura C).</td></tr></table>
 <p>La lección fue que un check en verde no prueba nada si no se mira qué analizó: el primer escaneo «aprobaba» un backend con cuatro fallas críticas.</p>
 
 <h3>Análisis estático con SonarCloud</h3>
 <div class="g2" style="align-items:start">
-<figure><div class="crop" style="height:43mm"><img src="../evidencias-u2/sonar-resumen.png"></div><figcaption><b>Captura C.</b> SonarCloud, proyecto <code>VederQC_bibliotech-u1</code>, rama <code>main</code>: quality gate <i>Passed</i>.</figcaption></figure>
+<figure><div class="crop" style="height:43mm"><img src="../evidencias-u2/sonar-resumen.png"></div><figcaption><b>Captura D.</b> SonarCloud, proyecto <code>VederQC_bibliotech-u1</code>, rama <code>main</code>: quality gate <i>Passed</i>.</figcaption></figure>
 <div><p style="margin-top:0"><code>sonar-project.properties</code> declara las fuentes Java y TypeScript, excluye las pruebas del cálculo y apunta a <code>jacoco.xml</code> y <code>lcov.info</code>. Se desactivó el <i>Automatic Analysis</i> de SonarCloud para que el análisis lo haga el pipeline, que es el único que tiene la cobertura.</p>
 <table><tr><th>Métrica (main)</th><th>Valor</th></tr>
 <tr><td>Quality gate «Sonar way»</td><td class="ok">Passed</td></tr>
@@ -173,7 +175,7 @@ figcaption b { color:#0f6b5c; }
 <tr><td><code>backend</code></td><td><code>SPRING_PROFILES_ACTIVE</code>, <code>DB_HOST=db</code>, <code>DB_PORT</code>, <code>DB_NAME</code>, <code>DB_USERNAME</code>, <code>DB_PASSWORD</code></td><td>Espera a <code>db</code> <i>healthy</i>; puerto 8080</td></tr>
 <tr><td><code>frontend</code></td><td><code>BACKEND_URL=http://backend:8080</code></td><td>Espera a <code>backend</code> <i>healthy</i>; puerto 4200 → 80</td></tr></table>
 <p>En el repositorio solo está <code>.env.example</code>, con valores de ejemplo; <code>.env</code> está en <code>.gitignore</code>. <code>docker-compose.release.yml</code> levanta lo mismo sin compilar, descargando las imágenes publicadas con la versión de <code>VERSION</code>.</p>
-<figure><img src="../evidencias-u2/t-compose-ps.png" style="width:88%"><figcaption><b>Captura D.</b> Tras <code>docker compose up -d --build</code>: los tres contenedores en estado <i>healthy</i>. En el log del backend aparece <i>The following 1 profile is active: "prod"</i> y <code>http://localhost:4200/api/libros</code> responde 200 a través de Nginx.</figcaption></figure>
+<figure><img src="../evidencias-u2/t-compose-ps.png" style="width:88%"><figcaption><b>Captura E.</b> Tras <code>docker compose up -d --build</code>: los tres contenedores en estado <i>healthy</i>. En el log del backend aparece <i>The following 1 profile is active: "prod"</i> y <code>http://localhost:4200/api/libros</code> responde 200 a través de Nginx.</figcaption></figure>
 
 <h2><span class="n">5</span>Entrega: versiones, secretos y estrategia</h2>
 <h3>Versionado e imágenes</h3>
@@ -182,6 +184,10 @@ figcaption b { color:#0f6b5c; }
 <tr><td>tag <code>v1.0.0</code></td><td><code>1.0.0</code>, <code>1.0</code></td><td>Versión inmutable que se entrega y a la que se puede volver</td></tr>
 <tr><td>push a <code>main</code></td><td><code>sha-xxxxxxx</code>, <code>latest</code></td><td>Trazabilidad commit → imagen; <code>latest</code> para pruebas rápidas</td></tr></table>
 <p>El despliegue usa siempre la etiqueta exacta (nunca <code>latest</code>), así lo que corre en producción se puede rastrear hasta un commit.</p>
+<div class="g2" style="align-items:start">
+<figure><div class="crop" style="height:43mm"><img src="../evidencias-u2/ghcr-backend.png" style="margin-top:-11.5mm"></div><figcaption><b>Captura F.</b> Paquete <code>ghcr.io/vederqc/bibliotech-backend</code>: la versión <code>1.0.0</code> (con <code>1.0</code> y <code>sha-2ad9f87</code>) y la del último push a <code>main</code> (<code>sha-de6fc5c</code>, <code>latest</code>). Las filas sin etiqueta son capas internas de cada imagen.</figcaption></figure>
+<figure><div class="crop" style="height:29mm"><img src="../evidencias-u2/gh-cd-auto.png" style="margin-top:-11mm"></div><figcaption><b>Captura G.</b> CD #5, disparado solo por el merge del PR #10 a <code>main</code>: construye y publica las dos imágenes y las despliega en Render, sin pasos manuales.</figcaption></figure>
+</div>
 
 <h3>Secretos y perfiles</h3>
 <table><tr><th>Valor</th><th>Dónde vive</th></tr>
@@ -199,9 +205,10 @@ figcaption b { color:#0f6b5c; }
 <tr><td>Base de datos</td><td><code>ddl-auto=update</code> solo agrega tablas o columnas, así que la versión anterior sigue funcionando con el esquema nuevo</td></tr></table>
 <h3>Despliegue en Render con HTTPS</h3>
 <p>El Blueprint <code>render.yaml</code> creó la base <code>bibliotech-pg</code> y los dos servicios a partir de las imágenes de GHCR. Render emite el certificado TLS, así que ambos responden solo por HTTPS. El frontend reenvía <code>/api/</code> al backend por HTTPS (<code>BACKEND_URL</code>), por lo que el navegador ve un único origen y no hace falta CORS. Los Deploy Hooks quedaron como secretos y las URL públicas como variables del repositorio (<code>URL_BACKEND</code>, <code>URL_FRONTEND</code>).</p>
+<p>El CD del tag <code>v1.0.0</code> (run #2) publicó las imágenes pero terminó en <span class="mal">rojo</span> en el despliegue: Render aún no estaba configurado y el job se detuvo en «Comprobar configuración» indicando qué secreto faltaba. Con los Deploy Hooks registrados, esa misma imagen se desplegó con CD #3 (Captura H) y desde entonces cada merge a <code>main</code> se despliega solo (Captura G).</p>
 <div class="g2">
-<figure><div class="crop" style="height:30mm"><img src="../evidencias-u2/gh-cd-exitoso.png" style="margin-top:-10.5mm"></div><figcaption><b>Captura E.</b> CD #3 lanzado a mano con <code>version=1.0.0</code>: no reconstruye (job de imágenes omitido), despliega la imagen publicada y la prueba de humo responde 200 en <code>/</code> y <code>/api/libros</code>. Es el mismo camino que usa un rollback.</figcaption></figure>
-<figure><div class="crop" style="height:30mm"><img src="../evidencias-u2/render-app.png" style="margin-top:-30.5mm"></div><figcaption><b>Captura F.</b> <code>https://bibliotech-web-vqc.onrender.com/libros</code>: catálogo servido por Nginx con datos que vienen del backend y PostgreSQL de Render.</figcaption></figure>
+<figure><div class="crop" style="height:30mm"><img src="../evidencias-u2/gh-cd-exitoso.png" style="margin-top:-10.5mm"></div><figcaption><b>Captura H.</b> CD #3 lanzado a mano con <code>version=1.0.0</code>: no reconstruye (job de imágenes omitido), despliega la imagen publicada y la prueba de humo responde 200 en <code>/</code> y <code>/api/libros</code>. Es el mismo camino que usa un rollback.</figcaption></figure>
+<figure><div class="crop" style="height:30mm"><img src="../evidencias-u2/render-app.png" style="margin-top:-30.5mm"></div><figcaption><b>Captura I.</b> <code>https://bibliotech-web-vqc.onrender.com/libros</code>: catálogo servido por Nginx con datos que vienen del backend y PostgreSQL de Render.</figcaption></figure>
 </div>
 <table><tr><th>URL pública</th><th>Comprobación</th></tr>
 <tr><td><code>https://bibliotech-web-vqc.onrender.com</code></td><td>200; cabeceras <code>X-Frame-Options: DENY</code> y <code>Referrer-Policy</code> de la plantilla Nginx</td></tr>
@@ -217,15 +224,15 @@ figcaption b { color:#0f6b5c; }
 <tr><td><code>PUT /api/prestamos/{id}/devolucion</code></td><td>3 130</td><td class="ok">0 %</td><td>3 ms</td><td>6 ms</td><td>26,4 req/s</td></tr>
 <tr><td><b>Total</b> (incluye registro de 50 estudiantes)</td><td>9 496</td><td class="ok">0 %</td><td>3 ms</td><td>7 ms</td><td>78,5 req/s</td></tr></table>
 <p><b>Criterio de aceptación:</b> error &lt; 1 % y p95 &lt; 1000 ms en las dos peticiones del enunciado; el workflow falla si no se cumple. Se cumplió con amplio margen. El POST es el más lento porque hace cuatro consultas (libro, estudiante, préstamos activos) y dos escrituras en una transacción. Este resultado mide la aplicación en un runner de 4 núcleos; en el plan gratuito de Render (0,1 CPU) la latencia será mayor, por lo que conviene repetir el plan contra la URL pública con <code>-Jprotocolo=https</code>.</p>
-<figure><div class="crop" style="height:47mm"><img src="../evidencias-u2/gh-rendimiento.png" style="margin-top:-104mm"></div><figcaption><b>Captura G.</b> Run del workflow <i>Rendimiento</i>: resultados por petición y reporte HTML de JMeter guardado como artefacto.</figcaption></figure>
+<figure><div class="crop" style="height:47mm"><img src="../evidencias-u2/gh-rendimiento.png" style="margin-top:-104mm"></div><figcaption><b>Captura J.</b> Run del workflow <i>Rendimiento</i>: resultados por petición y reporte HTML de JMeter guardado como artefacto.</figcaption></figure>
 
 <h3>Escaneo de dependencias del backend</h3>
-<figure><img src="../evidencias-u2/t-osv-antes.png"><figcaption><b>Captura H.</b> OSV-Scanner sobre el SBOM antes de la corrección: 11 vulnerabilidades en 3 paquetes.</figcaption></figure>
+<figure><img src="../evidencias-u2/t-osv-antes.png"><figcaption><b>Captura K.</b> OSV-Scanner sobre el SBOM antes de la corrección: 11 vulnerabilidades en 3 paquetes.</figcaption></figure>
 <table><tr><th>Paquete</th><th>Hallazgos</th><th>Riesgo para BiblioTech</th><th>Acción</th></tr>
 <tr><td><code>tomcat-embed-core 11.0.24</code></td><td><span class="tag" style="background:#b5432b">4 críticas</span> CVE-2026-65905, -65637, -65182, -68525 (CVSS 9,1–9,8): evasión de autenticación DIGEST/FORM, control de acceso y SNI en HTTP/2</td><td>Tomcat atiende todas las peticiones de la API; aunque BiblioTech no usa DIGEST ni FORM, el servidor expuesto queda vulnerable</td><td><code>tomcat.version=11.0.25</code></td></tr>
 <tr><td><code>jackson-databind 3.1.5</code></td><td><span class="tag" style="background:#d9a441">3 altas, 2 medias</span> CVE-2026-91777, -68497, -91776, -83557, -19032: denegación de servicio y validación de tipos</td><td>Jackson lee el JSON de cada <code>POST</code>: un cuerpo malicioso podría agotar CPU o memoria</td><td><code>jackson-bom.version=3.1.7</code></td></tr>
 <tr><td><code>jackson-core 3.1.5</code></td><td><span class="tag" style="background:#d9a441">2 altas</span> CVE-2026-89425, -89407: ReDoS al leer números</td><td>Igual que el anterior</td><td>Incluido en el BOM 3.1.7</td></tr></table>
-<figure><img src="../evidencias-u2/t-osv-despues.png"><figcaption><b>Captura I.</b> Mismo escaneo tras la corrección: las mismas 80 dependencias, «No issues found».</figcaption></figure>
+<figure><img src="../evidencias-u2/t-osv-despues.png"><figcaption><b>Captura L.</b> Mismo escaneo tras la corrección: las mismas 80 dependencias, «No issues found».</figcaption></figure>
 <p>Estas dependencias pertenecen a OWASP Top 10 A06 (componentes vulnerables y desactualizados). Como el escaneo corre en cada PR, una vulnerabilidad nueva publicada mañana pondrá el pipeline en rojo sin que nadie tenga que acordarse de revisarlo.</p>
 
 <h2><span class="n">7</span>Cierre</h2>
