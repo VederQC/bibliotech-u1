@@ -1,0 +1,9 @@
+{
+  "builders": {
+    "unit-test": {
+      "implementation": "./index.js",
+      "schema": "./schema.json",
+      "description": "Envuelve @angular/build:unit-test (Vitest) y acepta --code-coverage como alias de --coverage"
+    }
+  }
+}

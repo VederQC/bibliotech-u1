@@ -1,3 +1,115 @@
+$ npx cypress run
+It looks like this is your first time using Cypress: 16.4.0
+
+❯  Verifying Cypress can run C:\Users\ASUS\AppData\Local\Cypress\Cache\16.4.0\Cypress
+✔  Verified Cypress!       C:\Users\ASUS\AppData\Local\Cypress\Cache\16.4.0\Cypress
+
+Opening Cypress...
+
+
+================================================================================
+
+  (Run Starting)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Cypress:        16.4.0                                                                         │
+  │ Browser:        Electron 150 (headless) (deprecated)                                           │
+  │ Node Version:   v24.20.0 (C:\Program Files\nodejs\node.exe)                                    │
+  │ Specs:          3 found (01-registrar-libro.cy.ts, 02-registrar-estudiante.cy.ts, 03-prestar-l │
+  │                 ibro.cy.ts)                                                                    │
+  │ Searched:       cypress/e2e/**/*.cy.ts                                                         │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+Warning: The Electron browser is deprecated as a test browser and will be removed in a future version of Cypress.
+
+Switch to Chrome or another installed browser to avoid a breaking change when you upgrade.
+
+Read more about supported browsers: https://on.cypress.io/launching-browsers
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+                                                                                                    
+  Running:  01-registrar-libro.cy.ts                                                        (1 of 3)
+
+
+  Flujo 1 · Registrar un libro y verlo en la lista (RN-01)
+    √ registra un libro nuevo y aparece en el catálogo como DISPONIBLE (4864ms)
+    √ muestra los errores de validación si falta el ISBN o los ejemplares son negativos (978ms)
+
+
+  2 passing (6s)
+
+
+  (Results)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Tests:        2                                                                                │
+  │ Passing:      2                                                                                │
+  │ Failing:      0                                                                                │
+  │ Pending:      0                                                                                │
+  │ Skipped:      0                                                                                │
+  │ Screenshots:  2                                                                                │
+  │ Video:        false                                                                            │
+  │ Duration:     5 seconds                                                                        │
+  │ Spec Ran:     01-registrar-libro.cy.ts                                                         │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+  (Screenshots)
+
+  -  D:\pruebas\bibliotech-u1-entrega\e2e\cypress\screenshots\01-registrar-libro.cy.t     (1280x876)
+     s\flujo1-libro-registrado.png                                                                  
+  -  D:\pruebas\bibliotech-u1-entrega\e2e\cypress\screenshots\01-registrar-libro.cy.t     (1280x850)
+     s\flujo1-validaciones.png                                                                      
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+                                                                                                    
+  Running:  02-registrar-estudiante.cy.ts                                                   (2 of 3)
+
+
+  Flujo 2 · Registrar un estudiante (RN-02)
+    √ registra un estudiante con estado ACTIVO y queda disponible para prestar (1131ms)
+    √ rechaza un DNI repetido con el mensaje del backend (474ms)
+
+
+  2 passing (2s)
+
+
+  (Results)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Tests:        2                                                                                │
+  │ Passing:      2                                                                                │
+  │ Failing:      0                                                                                │
+  │ Pending:      0                                                                                │
+  │ Skipped:      0                                                                                │
+  │ Screenshots:  1                                                                                │
+  │ Video:        false                                                                            │
+  │ Duration:     1 second                                                                         │
+  │ Spec Ran:     02-registrar-estudiante.cy.ts                                                    │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+  (Screenshots)
+
+  -  D:\pruebas\bibliotech-u1-entrega\e2e\cypress\screenshots\02-registrar-estudiante     (1280x899)
+     .cy.ts\flujo2-estudiante-registrado.png                                                        
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+                                                                                                    
+  Running:  03-prestar-libro.cy.ts                                                          (3 of 3)
+
+
+  Flujo 3 · Prestar un libro y ver bajar sus ejemplares (RN-03 / RN-04)
+    √ al prestar baja un ejemplar y al devolver se restituye (1625ms)
+    √ rechaza el préstamo de un libro sin ejemplares (NO DISPONIBLE) (909ms)
+
+
+  2 passing (3s)
+
+
   (Results)
 
   ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
@@ -15,12 +127,12 @@
 
   (Screenshots)
 
-  -  /Users/joseguillermoticona/Downloads/bibliotech-pc08/e2e/cypress/screenshots/03-    (2560x1946)
-     prestar-libro.cy.ts/flujo3-ejemplar-baja.png                                                   
-  -  /Users/joseguillermoticona/Downloads/bibliotech-pc08/e2e/cypress/screenshots/03-    (2560x1926)
-     prestar-libro.cy.ts/flujo3-devolucion.png                                                      
-  -  /Users/joseguillermoticona/Downloads/bibliotech-pc08/e2e/cypress/screenshots/03-    (2560x1992)
-     prestar-libro.cy.ts/flujo3-sin-ejemplares.png                                                  
+  -  D:\pruebas\bibliotech-u1-entrega\e2e\cypress\screenshots\03-prestar-libro.cy.ts\     (1280x975)
+     flujo3-ejemplar-baja.png                                                                       
+  -  D:\pruebas\bibliotech-u1-entrega\e2e\cypress\screenshots\03-prestar-libro.cy.ts\     (1280x965)
+     flujo3-devolucion.png                                                                          
+  -  D:\pruebas\bibliotech-u1-entrega\e2e\cypress\screenshots\03-prestar-libro.cy.ts\     (1280x998)
+     flujo3-sin-ejemplares.png                                                                      
 
 
 ================================================================================
@@ -30,11 +142,11 @@
 
        Spec                                              Tests  Passing  Failing  Pending  Skipped  
   ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
-  │ ✔  01-registrar-libro.cy.ts                 00:02        2        2        -        -        - │
+  │ ✔  01-registrar-libro.cy.ts                 00:05        2        2        -        -        - │
   ├────────────────────────────────────────────────────────────────────────────────────────────────┤
   │ ✔  02-registrar-estudiante.cy.ts            00:01        2        2        -        -        - │
   ├────────────────────────────────────────────────────────────────────────────────────────────────┤
   │ ✔  03-prestar-libro.cy.ts                   00:02        2        2        -        -        - │
   └────────────────────────────────────────────────────────────────────────────────────────────────┘
-    ✔  All specs passed!                        00:06        6        6        -        -        -  
+    ✔  All specs passed!                        00:10        6        6        -        -        -  
 

@@ -58,6 +58,10 @@ figcaption { font-size:8pt; color:#555; text-align:center; }
 <tr><td>POST /api/estudiantes</td><td>RN-02</td><td>201 (estado ACTIVO) · 400 · 409 DNI repetido</td></tr>
 <tr><td>POST /api/prestamos</td><td>RN-03</td><td>201 · 400 · 404 libro no existe · 409 regla incumplida</td></tr>
 <tr><td>PUT /api/prestamos/{id}/devolucion</td><td>RN-04</td><td>200 · 404 préstamo no existe · 409 ya devuelto</td></tr></table>
+<div class="fila">
+<figure><div class="crop" style="height:38mm"><img src="../evidencias/pantalla-libros.png" style="width:100%"></div><figcaption>Pantalla 1 · Catálogo de libros (<code>/libros</code>): registro y lista con estado calculado</figcaption></figure>
+<figure><div class="crop" style="height:38mm"><img src="../evidencias/pantalla-prestamos.png" style="width:100%"></div><figcaption>Pantalla 2 · Registrar préstamo (<code>/prestamos</code>): estudiante, préstamo, existencias y devolución</figcaption></figure>
+</div>
 
 <h2>2. Estrategia de pruebas: la pirámide de BiblioTech</h2>
 <div class="fila">
@@ -86,7 +90,7 @@ figcaption { font-size:8pt; color:#555; text-align:center; }
 <table><tr><th>Comando</th><th>Qué ejecuta</th></tr>
 <tr><td><code>mvn test</code></td><td>unitarias/ y mockito/ (Surefire; excluye integracion/)</td></tr>
 <tr><td><code>mvn verify</code></td><td>integracion/ (Failsafe) + reporte JaCoCo + <b>regla que falla el build si líneas o ramas &lt; 80 %</b></td></tr>
-<tr><td><code>npx ng test --watch=false</code></td><td>specs Angular con cobertura v8 (activada en angular.json)</td></tr>
+<tr><td><code>ng test --watch=false --code-coverage</code></td><td>specs Angular con cobertura v8</td></tr>
 <tr><td><code>npx cypress run</code> (carpeta e2e/) · <code>newman run postman/coleccion.json</code></td><td>E2E y API con la aplicación levantada</td></tr></table>
 
 <h2 class="pb">3. Método del camino básico</h2>
@@ -146,7 +150,7 @@ N = 6, E = 7 → V(G) = 7 − 6 + 2 = <b>3</b> = 2 + 1.</p></div>
 
 <h2 class="pb">4. Resultados por nivel</h2>
 <table><tr><th>Nivel</th><th>Herramienta</th><th>Clases / archivos</th><th>Pruebas</th><th>Resultado</th><th>Evidencia</th></tr>
-<tr><td>Unitarias RN-01/RN-02 (CP01–CP06 + bordes)</td><td>JUnit 5, AAA, @ParameterizedTest</td><td>LibroValidatorTest, EstudianteValidatorTest</td><td>19</td><td class="ok">19/19 ✔</td><td>Fig. 1</td></tr>
+<tr><td>Unitarias RN-01/RN-02 (CP01–CP06 + bordes)</td><td>JUnit 5, AAA, @ParameterizedTest</td><td>LibroValidatorTest, EstudianteValidatorTest · casos en <code>docs/casos-prueba-RN01-RN02.xlsx</code></td><td>19</td><td class="ok">19/19 ✔</td><td>Fig. 1</td></tr>
 <tr><td>Camino básico</td><td>JUnit 5</td><td>CaminoBasicoRegistrarPrestamoTest, CaminoBasicoDevolverLibroTest</td><td>8</td><td class="ok">8/8 ✔</td><td>Fig. 1</td></tr>
 <tr><td>Dobles de prueba</td><td>Mockito (@Mock, @InjectMocks, when, verify, never, ArgumentCaptor)</td><td>PrestamoServiceTest, LibroServiceTest, EstudianteServiceTest</td><td>16</td><td class="ok">16/16 ✔</td><td>Fig. 1</td></tr>
 <tr><td>Controlador</td><td>@WebMvcTest + MockMvc + @MockitoBean</td><td>LibroControllerTest (200, 201, 400, 404, 409), PrestamoControllerTest</td><td>12</td><td class="ok">12/12 ✔</td><td>Fig. 2</td></tr>
@@ -158,7 +162,7 @@ N = 6, E = 7 → V(G) = 7 − 6 + 2 = <b>3</b> = 2 + 1.</p></div>
 <figure><img src="../evidencias/term-mvn-test.png"><figcaption>Fig. 1 · <code>mvn test</code>: 43 pruebas unitarias, camino básico y Mockito</figcaption></figure>
 <figure><img src="../evidencias/term-mvn-verify.png"><figcaption>Fig. 2 · <code>mvn verify</code>: 18 pruebas de integración y «All coverage checks have been met»</figcaption></figure>
 <div class="fila">
-<figure><img src="../evidencias/term-ng-test.png"><figcaption>Fig. 3 · Pruebas Angular: 5 archivos, 24 pruebas, cobertura v8</figcaption></figure>
+<figure><img src="../evidencias/term-ng-test.png"><figcaption>Fig. 3 · <code>ng test --watch=false --code-coverage</code>: 5 archivos, 24 pruebas, cobertura v8</figcaption></figure>
 <figure><img src="../evidencias/term-newman.png"><figcaption>Fig. 4 · Newman: 18 requests, 36 aserciones, 0 fallos</figcaption></figure>
 </div>
 <figure style="width:75%;margin:auto"><img src="../evidencias/term-cypress.png"><figcaption>Fig. 5 · <code>npx cypress run</code>: 3 specs, 6 pruebas en verde contra la aplicación real (Angular + Spring + PostgreSQL)</figcaption></figure>
@@ -193,7 +197,7 @@ N = 6, E = 7 → V(G) = 7 − 6 + 2 = <b>3</b> = 2 + 1.</p></div>
 <tr><td>H3</td><td><b>Pruebas que dependían de datos manuales.</b> La prueba de integración original exigía un PostgreSQL con IDs fijos (<code>datos-prueba.sql</code>, préstamos 1 y 12) y fallaba en cualquier otra máquina.</td><td><code>mvn test</code> sobre la rama <code>main</code> original: <b>3 de 4 pruebas con error</b> «Connection refused» (Fig. 9).</td><td>Perfil de pruebas con H2 en memoria (<code>src/test/resources/application.properties</code>); cada prueba limpia y siembra sus datos. El perfil <code>ci</code> sigue usando PostgreSQL en GitHub Actions.</td></tr>
 <tr><td>H4</td><td><b>Sin unicidad ni ISBN/DNI.</b> Se podían registrar libros duplicados; tampoco existía la devolución (RN-04) ni POST 201.</td><td>Casos CP de ISBN duplicado (Mockito, @SpringBootTest y Newman «ISBN duplicado · 409»).</td><td>Columnas <code>isbn</code>/<code>dni</code> <code>NOT NULL UNIQUE</code> en entidad e <code>init.sql</code>, verificación previa <code>existsByIsbn/existsByDni</code>; endpoint PUT de devolución.</td></tr>
 <tr><td>H5</td><td><b>Estado inconsistente en los datos semilla:</b> un estudiante con estado <code>SUSPENDIDO</code>, valor que el modelo (ACTIVO/INACTIVO) no contempla.</td><td>Revisión de datos al diseñar el caso C3 (estudiante no ACTIVO).</td><td>Semilla normalizada a INACTIVO; RN-02 fuerza ACTIVO al registrar aunque el cliente envíe otro estado (probado en Mockito y Newman).</td></tr>
-<tr><td>H6</td><td><b>Riesgo de herramienta:</b> <code>ng test --code-coverage</code> (comando de la guía) no existe en Angular 22, que usa Vitest.</td><td>El comando terminó con «Unknown argument: code-coverage».</td><td>Cobertura activada en <code>angular.json</code> (<code>ng test --watch=false</code> ya la genera) y documentado <code>--coverage</code> en el README.</td></tr>
+<tr><td>H6</td><td><b>Riesgo de herramienta:</b> <code>ng test --code-coverage</code> (comando de la guía) no existe en Angular 22, que usa Vitest.</td><td>El comando terminó con «Unknown argument: code-coverage».</td><td><b>Corregido:</b> builder local <code>frontend/tools/test-builder</code> que acepta <code>--code-coverage</code> como alias de <code>--coverage</code> y delega en el builder oficial de Vitest. El comando de la guía ahora corre las 24 pruebas con cobertura (Fig. 3) y falla si una prueba falla (verificado con una prueba rota a propósito).</td></tr>
 <tr><td>H7</td><td><b>Riesgo abierto: concurrencia.</b> Dos préstamos simultáneos del último ejemplar podrían pasar D2 a la vez.</td><td>Análisis del camino C5; ninguna prueba actual lo ejerce.</td><td>Pendiente: bloqueo optimista (<code>@Version</code> en Libro) y prueba concurrente. La restricción <code>CHECK (ejemplares_disponibles &gt;= 0)</code> en <code>init.sql</code> impide al menos el stock negativo.</td></tr></table>
 
 <figure style="width:85%;margin:6px auto"><img src="../evidencias/hallazgos-codigo-original.png"><figcaption>Fig. 9 · Evidencia de H1 y H3 sobre el código original de <code>main</code> (antes de los cambios)</figcaption></figure>

@@ -1,16 +1,17 @@
-[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.550 s -- in Mockito · PrestamoService
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in Mockito · EstudianteService (RN-02)
-[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in Mockito · LibroService (RN-01)
-[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.028 s -- in RN-02 · Validaciones de estudiante
-[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in Camino básico · registrarPrestamo()  V(G)=5
-[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in RN-01 · Validaciones de libro
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in Camino básico · devolverLibro()  V(G)=3
-[INFO] Tests run: 43, Failures: 0, Errors: 0, Skipped: 0
-[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.450 s -- in @WebMvcTest · PrestamoController y EstudianteController
-[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.601 s -- in @SpringBootTest · Flujo préstamo / devolución
-[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.098 s -- in @WebMvcTest · LibroController
-[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0
-[INFO] Analyzed bundle '' with 17 classes
-[INFO] Analyzed bundle 'bibliotech_v2' with 17 classes
-[INFO] All coverage checks have been met.
-[INFO] BUILD SUCCESS
+$ mvn verify
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.455 s -- in Mockito · EstudianteService (RN-02)
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.095 s -- in Mockito · LibroService (RN-01)
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.102 s -- in Mockito · PrestamoService
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in Camino básico · devolverLibro()  V(G)=3
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in Camino básico · registrarPrestamo()  V(G)=5
+Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.085 s -- in RN-02 · Validaciones de estudiante
+Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.020 s -- in RN-01 · Validaciones de libro
+Tests run: 43, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.897 s -- in @SpringBootTest · Flujo préstamo / devolución
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.698 s -- in @WebMvcTest · LibroController
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.448 s -- in @WebMvcTest · PrestamoController y EstudianteController
+Tests run: 18, Failures: 0, Errors: 0, Skipped: 0
+Analyzed bundle '' with 17 classes
+Analyzed bundle 'bibliotech_v2' with 17 classes
+All coverage checks have been met.
+BUILD SUCCESS

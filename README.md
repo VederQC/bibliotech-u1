@@ -51,11 +51,15 @@ cd frontend && npm ci && npx ng serve     # proxy /api -> :8080 (proxy.conf.json
 |---|---|---|
 | `mvn test` (backend) | Unitarias, camino básico y Mockito (sin BD) | 43 ✔ |
 | `mvn verify` (backend) | + @WebMvcTest y @SpringBootTest (H2) + JaCoCo ≥ 80 % | 18 ✔ · 96,5 % líneas · 100 % ramas |
-| `npx ng test --watch=false` (frontend) | Pruebas Angular con cobertura (activada en angular.json) | 24 ✔ |
+| `npx ng test --watch=false --code-coverage` (frontend) | Pruebas Angular con cobertura | 24 ✔ · 98 % líneas |
 | `npx cypress run` (e2e, app levantada) | Flujos E2E 1, 2 y 3 | 6 ✔ |
 | `npx newman run postman/coleccion.json -e postman/entorno.json` (raíz, backend levantado) | API | 18 requests · 36 aserciones ✔ |
 
-> Angular 22 usa el builder `unit-test` (Vitest): la opción antigua `--code-coverage` (Karma) ya no existe; el equivalente es `--coverage`, y ya queda activada por defecto en `angular.json`.
+> Angular 22 usa el builder `unit-test` (Vitest), que no reconoce la opción antigua `--code-coverage` (Karma). Para que el comando de la guía funcione tal cual, `angular.json` usa el builder local `frontend/tools/test-builder`, que traduce `--code-coverage` a `--coverage` y delega en el builder oficial. `--coverage` también funciona.
+>
+> Para Cypress: si npm bloqueó el script de instalación, ejecuta `npx cypress install` una vez en `e2e/`.
+
+Casos de prueba de RN-01 y RN-02 (Sesión 1): `docs/casos-prueba-RN01-RN02.xlsx`.
 
 Reportes: `backend/target/site/jacoco/index.html` y `frontend/coverage/bibliotech-v2fe/index.html`.
 
