@@ -76,6 +76,7 @@
             "coverage": true,
             "coverageReporters": [
               "html",
+              "lcovonly",
               "text",
               "text-summary"
             ]

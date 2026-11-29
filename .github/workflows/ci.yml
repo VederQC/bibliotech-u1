@@ -1,46 +1,37 @@
-name: BiblioTech CI
+# Integración continua de BiblioTech
+# Se ejecuta en cada push (main, develop, feature/*, fix/*) y en cada pull request hacia main o develop.
+# Jobs:
+#   backend      -> mvn verify: unitarias, Mockito, @WebMvcTest, @SpringBootTest y umbral JaCoCo 80 %
+#   frontend     -> ESLint, pruebas Angular con cobertura y build de producción
+#   dependencias -> OSV-Scanner revisa las dependencias Maven del backend (OWASP A06)
+#   sonarcloud   -> análisis estático + cobertura; el job falla si el quality gate no se aprueba
+name: CI
 
 on:
   push:
-    branches: [develop]
+    branches: [main, develop, 'feature/**', 'fix/**']
   pull_request:
-    branches: [develop]
+    branches: [main, develop]
   workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
   backend:
-    name: Backend - Maven y JUnit
+    name: Backend · mvn verify + JaCoCo
     runs-on: ubuntu-latest
-
-    services:
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_DB: bibliotech_db
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres_test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres -d bibliotech_db"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-
-    env:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/bibliotech_db
-      SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: postgres_test
-      SPRING_PROFILES_ACTIVE: ci
-
+    defaults:
+      run:
+        working-directory: backend
     steps:
-      - name: Obtener código
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Configurar Java 21
+      - name: Java 21 con caché de Maven
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -48,36 +39,99 @@ jobs:
           cache: maven
           cache-dependency-path: backend/pom.xml
 
-      - name: Pruebas unitarias, integración y JaCoCo (>= 80 %)
-        working-directory: backend
-        run: mvn -B verify
+      - name: Pruebas de la Unidad 1 y umbral de cobertura (80 %)
+        run: mvn -B -ntp verify
+
+      - name: Resumen de cobertura
+        if: always()
+        run: |
+          f=target/site/jacoco/jacoco.csv
+          [ -f "$f" ] || exit 0
+          awk -F, 'NR>1 {lm+=$8; lc+=$9; bm+=$6; bc+=$7}
+            END {printf "### JaCoCo\n| Métrica | Cobertura |\n|---|---|\n| Líneas | %.1f %% (%d/%d) |\n| Ramas | %.1f %% (%d/%d) |\n",
+                 100*lc/(lc+lm), lc, lc+lm, 100*bc/(bc+bm), bc, bc+bm}' "$f" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Guardar clases y reporte para SonarCloud
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-analisis
+          path: |
+            backend/target/classes
+            backend/target/site/jacoco/jacoco.xml
+          retention-days: 3
 
   frontend:
-    name: Frontend - ESLint, pruebas y Build
+    name: Frontend · lint, pruebas y build
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
     steps:
-      - name: Obtener código
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Configurar Node.js
+      - name: Node 24 con caché de npm
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
-      - name: Instalar dependencias
-        working-directory: frontend
-        run: npm ci
+      - run: npm ci --no-audit --no-fund
 
-      - name: Ejecutar ESLint
-        working-directory: frontend
+      - name: ESLint
         run: npx ng lint
 
-      - name: Pruebas Angular
-        working-directory: frontend
-        run: npx ng test --watch=false
+      - name: Pruebas Angular con cobertura
+        run: npx ng test --watch=false --code-coverage
 
-      - name: Compilar Angular
-        working-directory: frontend
-        run: npx ng build
+      - name: Build de producción
+        run: npx ng build --configuration production
+
+      - name: Guardar lcov para SonarCloud
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-lcov
+          path: frontend/coverage/bibliotech-v2fe/lcov.info
+          retention-days: 3
+
+  dependencias:
+    name: Seguridad · dependencias del backend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: OSV-Scanner sobre backend/pom.xml (incluye transitivas)
+        run: |
+          set -o pipefail
+          docker run --rm -v "$PWD:/src" ghcr.io/google/osv-scanner:v2.7.0 \
+            scan source --recursive /src/backend --format table | tee osv.txt
+          echo "### OSV-Scanner" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"; cat osv.txt >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+  sonarcloud:
+    name: SonarCloud · quality gate
+    needs: [backend, frontend]
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # SonarCloud usa el historial para detectar código nuevo
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: backend-analisis
+          path: backend/target
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: frontend-lcov
+          path: frontend/coverage/bibliotech-v2fe
+
+      - name: Análisis y espera del quality gate
+        uses: SonarSource/sonarqube-scan-action@v5
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: https://sonarcloud.io
+        with:
+          args: -Dsonar.qualitygate.wait=true
