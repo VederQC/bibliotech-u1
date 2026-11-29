@@ -126,7 +126,8 @@ jobs:
   sonarcloud:
     name: SonarCloud · quality gate
     needs: [backend, frontend]
-    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop'
+    # El plan gratuito de SonarCloud solo analiza main y los pull requests
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
