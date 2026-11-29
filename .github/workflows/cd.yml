@@ -1,0 +1,138 @@
+# Entrega continua de BiblioTech
+#   push a main      -> imágenes :sha-xxxxxxx y :latest  -> despliegue en Render
+#   tag vX.Y.Z       -> imágenes :X.Y.Z y :X.Y           -> despliegue en Render
+#   manual + version -> rollback: despliega una etiqueta ya publicada, sin construir
+# Solo llega a main lo que pasó ci.yml en el pull request (main está protegida).
+#
+# Secrets (Settings > Secrets and variables > Actions):
+#   RENDER_HOOK_BACKEND, RENDER_HOOK_FRONTEND  -> Deploy Hook de cada servicio en Render
+# Variables:
+#   URL_BACKEND, URL_FRONTEND                  -> URLs https://...onrender.com
+name: CD
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Rollback: etiqueta ya publicada a desplegar (ej. 1.0.0 o sha-1a2b3c4). Vacío = construir y desplegar este commit"
+        required: false
+        default: ""
+
+concurrency:
+  group: cd-produccion
+  cancel-in-progress: false   # nunca cortar un despliegue a la mitad
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  imagenes:
+    name: Imagen ${{ matrix.servicio }}
+    if: inputs.version == '' || github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        servicio: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Nombre de la imagen en minúsculas
+        id: nombre
+        run: echo "imagen=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/bibliotech-${{ matrix.servicio }}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Login en GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Etiquetas (versión semántica, sha y latest)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.nombre.outputs.imagen }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=sha,prefix=sha-,format=short
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Build multi-stage y push
+        uses: docker/build-push-action@v6
+        with:
+          context: ./${{ matrix.servicio }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.servicio }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.servicio }}
+
+      - name: Resumen
+        run: |
+          echo "### ${{ matrix.servicio }}" >> "$GITHUB_STEP_SUMMARY"
+          echo '${{ steps.meta.outputs.tags }}' | sed 's/^/- `/; s/$/`/' >> "$GITHUB_STEP_SUMMARY"
+
+  desplegar:
+    name: Despliegue en Render
+    needs: imagenes
+    if: always() && (needs.imagenes.result == 'success' || needs.imagenes.result == 'skipped')
+    runs-on: ubuntu-latest
+    environment:
+      name: produccion
+      url: ${{ vars.URL_FRONTEND }}
+    env:
+      HOOK_BACKEND: ${{ secrets.RENDER_HOOK_BACKEND }}
+      HOOK_FRONTEND: ${{ secrets.RENDER_HOOK_FRONTEND }}
+      URL_BACKEND: ${{ vars.URL_BACKEND }}
+      URL_FRONTEND: ${{ vars.URL_FRONTEND }}
+    steps:
+      - name: Comprobar configuración
+        run: |
+          for v in HOOK_BACKEND HOOK_FRONTEND URL_BACKEND URL_FRONTEND; do
+            [ -n "${!v}" ] || { echo "::error::Falta $v (secret o variable del repositorio)"; exit 1; }
+          done
+
+      - name: Etiqueta exacta a desplegar
+        id: tag
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          if [ -n "${{ inputs.version }}" ]; then t="${{ inputs.version }}"; echo "Rollback a $t" >> "$GITHUB_STEP_SUMMARY"
+          elif [[ "$GITHUB_REF" == refs/tags/v* ]]; then t="${GITHUB_REF_NAME#v}"; else t="sha-${GITHUB_SHA::7}"; fi
+          echo "backend=ghcr.io/$owner/bibliotech-backend:$t" >> "$GITHUB_OUTPUT"
+          echo "frontend=ghcr.io/$owner/bibliotech-frontend:$t" >> "$GITHUB_OUTPUT"
+
+      - name: Desplegar backend
+        run: curl -fsS -X POST "$HOOK_BACKEND&imgURL=$(jq -rn --arg u '${{ steps.tag.outputs.backend }}' '$u|@uri')" -o /dev/null
+
+      - name: Esperar backend sano (GET /api/libros = 200)
+        run: |
+          sleep 60
+          for i in $(seq 1 30); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$URL_BACKEND/api/libros" || true)
+            echo "intento $i: HTTP $code"; [ "$code" = 200 ] && exit 0; sleep 20
+          done
+          echo "::error::El backend no respondió 200"; exit 1
+
+      - name: Desplegar frontend
+        run: curl -fsS -X POST "$HOOK_FRONTEND&imgURL=$(jq -rn --arg u '${{ steps.tag.outputs.frontend }}' '$u|@uri')" -o /dev/null
+
+      - name: Prueba de humo por HTTPS (frontend -> backend)
+        run: |
+          sleep 60
+          for i in $(seq 1 30); do
+            a=$(curl -s -o /dev/null -w '%{http_code}' "$URL_FRONTEND/" || true)
+            b=$(curl -s -o /dev/null -w '%{http_code}' "$URL_FRONTEND/api/libros" || true)
+            echo "intento $i: / -> $a · /api/libros -> $b"
+            if [ "$a" = 200 ] && [ "$b" = 200 ]; then
+              echo "Desplegado: $URL_FRONTEND (${{ steps.tag.outputs.frontend }})" >> "$GITHUB_STEP_SUMMARY"; exit 0
+            fi
+            sleep 20
+          done
+          echo "::error::El frontend no llegó al backend"; exit 1

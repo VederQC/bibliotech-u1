@@ -63,7 +63,37 @@ Casos de prueba de RN-01 y RN-02 (Sesión 1): `docs/casos-prueba-RN01-RN02.xlsx`
 
 Reportes: `backend/target/site/jacoco/index.html` y `frontend/coverage/bibliotech-v2fe/index.html`.
 
+## Unidad 2 · Pipeline CI/CD y despliegue
+
+```
+commit en feature/* ──PR──▶ develop ──PR──▶ main ──tag vX.Y.Z
+        │                      │              │
+        ▼                      ▼              ▼
+   ci.yml: mvn verify · ng lint/test/build · OSV-Scanner · SonarCloud (quality gate)
+                                              │
+                                    cd.yml: imágenes multi-stage → ghcr.io → Render (HTTPS) → prueba de humo
+```
+
+| Pieza | Archivo |
+|---|---|
+| Integración continua | `.github/workflows/ci.yml` |
+| Publicación y despliegue (y rollback manual) | `.github/workflows/cd.yml` |
+| Rendimiento (JMeter dentro de Actions) | `.github/workflows/rendimiento.yml`, `performance/` |
+| Contenedores | `backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf.template`, `docker-compose.yml` |
+| Imágenes publicadas sin compilar | `docker-compose.release.yml` |
+| Infraestructura en Render | `render.yaml` |
+| Análisis estático | `sonar-project.properties` |
+| Ramas, revisión, entrega, secretos | `docs/politica-ramas.md`, `docs/estrategia-entrega.md`, `docs/despliegue.md` |
+
+```bash
+cp .env.example .env              # cambia POSTGRES_PASSWORD
+docker compose up -d --build      # db + backend + frontend
+docker compose ps                 # los tres "healthy"
+docker pull ghcr.io/vederqc/bibliotech-backend:1.0.0
+docker pull ghcr.io/vederqc/bibliotech-frontend:1.0.0
+```
+
 ## Ramas
 
-`main` estable · `develop` integración · `feature/*` trabajo aislado (PR hacia `develop`).
-Los secretos no deben escribirse en archivos rastreados por Git.
+`main` producción (protegida) · `develop` integración · `feature/*` y `fix/*` trabajo aislado (PR hacia `develop`). Detalle en `docs/politica-ramas.md`.
+Los secretos no se escriben en archivos rastreados por Git: van en `.env` (local), GitHub Secrets o Render.

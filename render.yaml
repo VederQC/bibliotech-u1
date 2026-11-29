@@ -1,0 +1,44 @@
+# Infraestructura en Render (Blueprint) · BiblioTech
+# Render > New > Blueprint > repositorio VederQC/bibliotech-u1 > Apply
+# Las imágenes las publica cd.yml en ghcr.io (paquetes públicos). Cada deploy posterior lo dispara
+# cd.yml con el Deploy Hook del servicio y la etiqueta exacta de la imagen (imgURL).
+# Ninguna clave está en este archivo: la de PostgreSQL la genera Render y la inyecta como variable.
+databases:
+  - name: bibliotech-pg
+    plan: free
+    databaseName: bibliotech_db
+    user: bibliotech
+
+services:
+  - type: web
+    name: bibliotech-api-vqc
+    runtime: image
+    plan: free
+    image:
+      url: ghcr.io/vederqc/bibliotech-backend:latest
+    healthCheckPath: /api/libros
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: DB_HOST
+        fromDatabase: { name: bibliotech-pg, property: host }
+      - key: DB_PORT
+        fromDatabase: { name: bibliotech-pg, property: port }
+      - key: DB_NAME
+        fromDatabase: { name: bibliotech-pg, property: database }
+      - key: DB_USERNAME
+        fromDatabase: { name: bibliotech-pg, property: user }
+      - key: DB_PASSWORD
+        fromDatabase: { name: bibliotech-pg, property: password }
+
+  - type: web
+    name: bibliotech-web-vqc
+    runtime: image
+    plan: free
+    image:
+      url: ghcr.io/vederqc/bibliotech-frontend:latest
+    healthCheckPath: /
+    envVars:
+      # URL pública HTTPS del backend (la muestra Render en el servicio bibliotech-api-vqc)
+      - key: BACKEND_URL
+        value: https://bibliotech-api-vqc.onrender.com
