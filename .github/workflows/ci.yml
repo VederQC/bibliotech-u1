@@ -29,10 +29,10 @@ jobs:
       run:
         working-directory: backend
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Java 21 con caché de Maven
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
@@ -52,7 +52,7 @@ jobs:
                  100*lc/(lc+lm), lc, lc+lm, 100*bc/(bc+bm), bc, bc+bm}' "$f" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Guardar clases y reporte para SonarCloud
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: backend-analisis
           path: |
@@ -67,10 +67,10 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Node 24 con caché de npm
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: npm
@@ -88,7 +88,7 @@ jobs:
         run: npx ng build --configuration production
 
       - name: Guardar lcov para SonarCloud
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: frontend-lcov
           path: frontend/coverage/bibliotech-v2fe/lcov.info
@@ -98,13 +98,28 @@ jobs:
     name: Seguridad · dependencias del backend
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - name: OSV-Scanner sobre backend/pom.xml (incluye transitivas)
+      - name: Java 21 con caché de Maven
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      # pom.xml no trae versiones (las hereda de spring-boot-starter-parent): sin resolverlas,
+      # OSV-Scanner descarta los paquetes y no revisa nada. Maven genera un SBOM con las 80
+      # dependencias reales (incluidas las transitivas) y ese SBOM es lo que se escanea.
+      - name: SBOM CycloneDX con las versiones resueltas
+        working-directory: backend
+        run: mvn -B -ntp -q org.cyclonedx:cyclonedx-maven-plugin:2.9.1:makeBom -DoutputFormat=json -DoutputName=bibliotech.cdx
+
+      - name: OSV-Scanner sobre el SBOM (falla si hay vulnerabilidades)
         run: |
           set -o pipefail
           docker run --rm -v "$PWD:/src" ghcr.io/google/osv-scanner:v2.7.0 \
-            scan source --recursive /src/backend --format table | tee osv.txt
+            scan source -L /src/backend/target/bibliotech.cdx.json --format table | tee osv.txt
           echo "### OSV-Scanner" >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"; cat osv.txt >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"
 
@@ -114,22 +129,22 @@ jobs:
     if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0   # SonarCloud usa el historial para detectar código nuevo
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: backend-analisis
           path: backend/target
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: frontend-lcov
           path: frontend/coverage/bibliotech-v2fe
 
       - name: Análisis y espera del quality gate
-        uses: SonarSource/sonarqube-scan-action@v5
+        uses: SonarSource/sonarqube-scan-action@v8
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: https://sonarcloud.io
