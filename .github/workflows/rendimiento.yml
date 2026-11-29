@@ -1,0 +1,83 @@
+# Prueba de rendimiento con JMeter
+# Levanta BiblioTech completo con Docker Compose dentro del runner y ejecuta performance/bibliotech-carga.jmx.
+# Criterio de aceptación: error < 1 % y percentil 95 < 1000 ms en GET /api/libros y POST /api/prestamos.
+name: Rendimiento
+
+on:
+  workflow_dispatch:
+    inputs:
+      usuarios:
+        description: Usuarios concurrentes
+        default: '50'
+      duracion:
+        description: Duración en segundos
+        default: '120'
+  push:
+    branches: [develop, 'feature/**']
+    paths: ['performance/**', '.github/workflows/rendimiento.yml']
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+jobs:
+  jmeter:
+    name: JMeter · ${{ inputs.usuarios || '50' }} usuarios
+    runs-on: ubuntu-latest
+    env:
+      USUARIOS: ${{ inputs.usuarios || '50' }}
+      DURACION: ${{ inputs.duracion || '120' }}
+      JMETER_VERSION: '5.6.3'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: .env temporal (clave aleatoria, no es un secreto del proyecto)
+        run: |
+          cp .env.example .env
+          sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 16)/" .env
+
+      - name: Levantar BiblioTech con Docker Compose
+        run: |
+          docker compose up -d --build --wait --wait-timeout 300
+          docker compose ps
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Instalar JMeter ${{ env.JMETER_VERSION }}
+        run: |
+          curl -sSfL "https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-${JMETER_VERSION}.tgz" | tar xz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/apache-jmeter-${JMETER_VERSION}/bin" >> "$GITHUB_PATH"
+
+      - name: Ejecutar el plan (a través de Nginx, como un usuario real)
+        run: |
+          jmeter -n -t performance/bibliotech-carga.jmx \
+            -Jhost=localhost -Jpuerto=4200 -Jusuarios="$USUARIOS" -Jrampa=30 -Jduracion="$DURACION" \
+            -l performance/resultados.jtl -e -o performance/reporte
+
+      - name: Evaluar criterios de aceptación
+        run: |
+          f=performance/reporte/statistics.json
+          jq -r 'to_entries[] | [.key, .value.sampleCount, (.value.errorPct|tostring), (.value.meanResTime|floor), (.value.pct2ResTime|floor), (.value.throughput*100|floor/100)] | @tsv' "$f" \
+            | awk -F'\t' 'BEGIN{print "### JMeter ('"$USUARIOS"' usuarios, '"$DURACION"' s)\n| Petición | Muestras | Error % | Media ms | P95 ms | req/s |\n|---|---|---|---|---|---|"} {printf "| %s | %s | %s | %s | %s | %s |\n",$1,$2,$3,$4,$5,$6}' >> "$GITHUB_STEP_SUMMARY"
+          jq -r 'to_entries[] | "::notice title=JMeter \(.key)::muestras=\(.value.sampleCount) error=\(.value.errorPct)% media=\(.value.meanResTime|floor)ms p95=\(.value.pct2ResTime|floor)ms rps=\(.value.throughput*100|floor/100)"' "$f"
+          fallo=0
+          for k in "02 GET /api/libros" "03 POST /api/prestamos"; do
+            e=$(jq -r --arg k "$k" '.[$k].errorPct' "$f"); p=$(jq -r --arg k "$k" '.[$k].pct2ResTime' "$f")
+            awk -v e="$e" -v p="$p" 'BEGIN{exit !(e<1 && p<1000)}' || { echo "::error::$k no cumple: error=$e% p95=${p}ms"; fallo=1; }
+          done
+          exit $fallo
+
+      - name: Guardar reporte HTML
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jmeter-reporte
+          path: performance/reporte
+          retention-days: 14
+
+      - name: Logs si algo falla
+        if: failure()
+        run: docker compose logs --tail=80 backend
