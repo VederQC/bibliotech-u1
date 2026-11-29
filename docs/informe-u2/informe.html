@@ -1,0 +1,233 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>BiblioTech · Producto Académico 2 · Veder Durandt Quea Ccama</title>
+<style>
+@page { size: A4; margin: 14mm 16mm 16mm 16mm; }
+body { font-family: Calibri, "Carlito", Arial, sans-serif; font-size: 10.8pt; color:#222; line-height:1.36; }
+h1,h2,h3 { font-family: Georgia, "Times New Roman", serif; color:#0f6b5c; }
+h2 { font-size:15pt; margin:6px 0 8px; display:flex; align-items:center; gap:9px; break-after:avoid; }
+h2 .n { background:#0f6b5c; color:#fff; font:bold 11pt Calibri,Arial; border-radius:50%; width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; }
+h3 { font-size:11.5pt; margin:9px 0 4px; break-after:avoid; }
+p { margin:4px 0 6px; text-align:justify; }
+table { border-collapse:collapse; width:100%; font-size:9.2pt; margin:6px 0; }
+tr { break-inside:avoid; }
+th,td { border:1px solid #cfdcd9; padding:3px 6px; text-align:left; vertical-align:top; }
+th { background:#e3f2ef; color:#0b4f44; }
+code { font-family:Consolas,monospace; font-size:8.7pt; color:#7a2e00; }
+.pb { page-break-before:always; }
+.g2 { display:grid; grid-template-columns:1fr 1fr; gap:8px 12px; }
+.g2 > * { min-width:0; }
+figure { margin:5px 0; break-inside:avoid; }
+figure img { width:100%; display:block; border:1px solid #b9c9c5; }
+figcaption { font-size:8.6pt; color:#444; margin-top:2px; }
+figcaption b { color:#0f6b5c; }
+.crop { overflow:hidden; border:1px solid #b9c9c5; }
+.crop img { border:0; }
+.cuadro { border:1px solid #0f6b5c; border-radius:6px; padding:6px 10px; margin:6px 0; font-size:10pt; break-inside:avoid; }
+.aviso { border:1px solid #d9a441; background:#fff8e8; border-radius:6px; padding:6px 10px; margin:6px 0; font-size:10pt; break-inside:avoid; }
+.ok { color:#0a7d32; font-weight:bold; }
+.mal { color:#b5432b; font-weight:bold; }
+.tag { display:inline-block; font-size:8pt; padding:0 6px; border-radius:8px; color:#fff; }
+.port { height:265mm; display:flex; flex-direction:column; }
+.port .banda { background:#0f6b5c; color:#fff; padding:12mm 10mm 10mm; border-radius:0 0 6px 6px; }
+.port .banda .uni { font:bold 18pt Georgia,serif; letter-spacing:1px; }
+.port .banda .fac { font-size:11pt; opacity:.9; }
+.port .cuerpo { padding:30mm 4mm 0; flex:1; }
+.port .curso { font-size:11pt; color:#0f6b5c; text-transform:uppercase; letter-spacing:2px; }
+.port .tit { font:bold 26pt Georgia,serif; color:#1b2b28; line-height:1.15; margin:6px 0 10px; }
+.port .sub { font-size:12pt; color:#555; border-left:4px solid #d9a441; padding-left:10px; }
+.port dl { margin-top:36mm; display:grid; grid-template-columns:38mm 1fr; row-gap:7px; font-size:11.5pt; }
+.port dt { color:#0f6b5c; font-weight:bold; }
+.port dd { margin:0; }
+</style></head><body>
+
+<section class="port">
+  <div class="banda">
+    <div class="uni">Universidad Peruana Unión</div>
+    <div class="fac">Facultad de Ingeniería y Arquitectura — Escuela Profesional de Ingeniería de Sistemas</div>
+  </div>
+  <div class="cuerpo">
+    <div class="curso">Pruebas y Despliegue de Software · Producto Académico 2</div>
+    <div class="tit">BiblioTech: del commit a producción sin pasos manuales</div>
+    <div class="sub">Informe del pipeline CI/CD, los contenedores y el despliegue del sistema de préstamos de biblioteca</div>
+    <dl>
+      <dt>Estudiante</dt><dd>Veder Durandt Quea Ccama</dd>
+      <dt>Docente</dt><dd>Dayvis Victor Farfan Gavancho</dd>
+      <dt>Repositorio</dt><dd>https://github.com/VederQC/bibliotech-u1</dd>
+      <dt>Aplicación</dt><dd>https://bibliotech-web-vqc.onrender.com</dd>
+      <dt>Versión</dt><dd>v1.0.0 (rama main)</dd>
+      <dt>Entrega</dt><dd>Noviembre de 2026</dd>
+    </dl>
+  </div>
+</section>
+
+<h2 class="pb"><span class="n">1</span>El camino que recorre un cambio</h2>
+<p>En la Unidad 1 BiblioTech quedó con sus reglas RN-01 a RN-04 probadas en cinco niveles. En esta unidad no se añadieron reglas: se construyó el recorrido automático que lleva cualquier cambio desde una rama de trabajo hasta una imagen versionada y desplegada. El diagrama muestra cada etapa con la herramienta que la ejecuta; las cajas con borde punteado son controles que pueden detener el recorrido.</p>
+
+<svg viewBox="0 0 720 300" width="100%" style="font-family:Calibri,Arial;font-size:11px;margin:4px 0 2px">
+  <defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0f6b5c"/></marker></defs>
+  <!-- fila 1: git -->
+  <g fill="#e3f2ef" stroke="#0f6b5c">
+    <rect x="10" y="20" width="120" height="48" rx="6"/><rect x="160" y="20" width="120" height="48" rx="6"/>
+    <rect x="310" y="20" width="120" height="48" rx="6"/><rect x="460" y="20" width="120" height="48" rx="6"/>
+    <rect x="610" y="20" width="100" height="48" rx="6"/>
+  </g>
+  <g text-anchor="middle" fill="#0b4f44">
+    <text x="70" y="40" font-weight="bold">commit</text><text x="70" y="56">feature/* · fix/*</text>
+    <text x="220" y="40" font-weight="bold">pull request</text><text x="220" y="56">→ develop</text>
+    <text x="370" y="40" font-weight="bold">develop</text><text x="370" y="56">integración</text>
+    <text x="520" y="40" font-weight="bold">PR de release</text><text x="520" y="56">→ main (protegida)</text>
+    <text x="660" y="40" font-weight="bold">tag</text><text x="660" y="56">v1.0.0</text>
+  </g>
+  <g stroke="#0f6b5c" stroke-width="1.5" marker-end="url(#f)"><line x1="130" y1="44" x2="158" y2="44"/><line x1="280" y1="44" x2="308" y2="44"/><line x1="430" y1="44" x2="458" y2="44"/><line x1="580" y1="44" x2="608" y2="44"/></g>
+  <text x="10" y="12" fill="#666" font-size="10">GIT · GitHub</text>
+  <!-- fila 2: ci -->
+  <text x="10" y="102" fill="#666" font-size="10">ci.yml · GitHub Actions (cada push y cada PR)</text>
+  <g fill="#fff" stroke="#b5432b" stroke-dasharray="4 3">
+    <rect x="10" y="110" width="160" height="56" rx="6"/><rect x="185" y="110" width="160" height="56" rx="6"/>
+    <rect x="360" y="110" width="160" height="56" rx="6"/><rect x="535" y="110" width="175" height="56" rx="6"/>
+  </g>
+  <g text-anchor="middle" fill="#333">
+    <text x="90" y="130" font-weight="bold">Backend</text><text x="90" y="145">Maven · JUnit · Mockito</text><text x="90" y="159">JaCoCo ≥ 80 %</text>
+    <text x="265" y="130" font-weight="bold">Frontend</text><text x="265" y="145">ESLint · Vitest (ng test)</text><text x="265" y="159">ng build</text>
+    <text x="440" y="130" font-weight="bold">Dependencias</text><text x="440" y="145">SBOM CycloneDX</text><text x="440" y="159">OSV-Scanner</text>
+    <text x="622" y="130" font-weight="bold">Análisis estático</text><text x="622" y="145">SonarCloud</text><text x="622" y="159">quality gate</text>
+  </g>
+  <line x1="220" y1="70" x2="220" y2="108" stroke="#b5432b" stroke-dasharray="3 3"/>
+  <!-- fila 3: cd -->
+  <text x="10" y="200" fill="#666" font-size="10">cd.yml · GitHub Actions (push a main o tag vX.Y.Z)</text>
+  <g fill="#e3f2ef" stroke="#0f6b5c">
+    <rect x="10" y="208" width="160" height="56" rx="6"/><rect x="200" y="208" width="160" height="56" rx="6"/>
+    <rect x="390" y="208" width="150" height="56" rx="6"/><rect x="570" y="208" width="140" height="56" rx="6"/>
+  </g>
+  <g text-anchor="middle" fill="#0b4f44">
+    <text x="90" y="228" font-weight="bold">Build multi-stage</text><text x="90" y="243">Docker Buildx</text><text x="90" y="257">backend + frontend</text>
+    <text x="280" y="228" font-weight="bold">Registro</text><text x="280" y="243">ghcr.io/vederqc</text><text x="280" y="257">1.0.0 · sha-… · latest</text>
+    <text x="465" y="228" font-weight="bold">Despliegue</text><text x="465" y="243">Render (Deploy Hook)</text><text x="465" y="257">blue-green</text>
+    <text x="640" y="228" font-weight="bold">Prueba de humo</text><text x="640" y="243">curl por HTTPS</text><text x="640" y="257">/ y /api/libros</text>
+  </g>
+  <g stroke="#0f6b5c" stroke-width="1.5" marker-end="url(#f)"><line x1="170" y1="236" x2="198" y2="236"/><line x1="360" y1="236" x2="388" y2="236"/><line x1="540" y1="236" x2="568" y2="236"/>
+  <path d="M710,44 L716,44 L716,186 L90,186 L90,206" fill="none"/></g>
+  <text x="10" y="290" fill="#666" font-size="10">rendimiento.yml: Docker Compose + JMeter en el runner · secretos solo en GitHub Secrets y Render</text>
+</svg>
+<p style="font-size:8.6pt;color:#444;margin-top:0"><b style="color:#0f6b5c">Diagrama 1.</b> Pipeline de BiblioTech. Un PR no se integra si falla cualquiera de los cuatro jobs de <code>ci.yml</code>; lo que llega a <code>main</code> se empaqueta y se despliega.</p>
+
+<h2><span class="n">2</span>Ramas y revisión</h2>
+<p>Se aplicó Git Flow simplificado: <code>main</code> refleja producción, <code>develop</code> integra y cada pieza del pipeline se trabajó en su propia rama <code>feature/*</code>; la corrección de seguridad se hizo en <code>fix/*</code>. Nadie escribe directo en <code>main</code> ni en <code>develop</code>: todo entra por pull request. Las reglas completas están en <code>docs/politica-ramas.md</code>.</p>
+<table><tr><th>PR</th><th>Rama → destino</th><th>Qué integra</th><th>Criterio con que se aprobó</th></tr>
+<tr><td>#1</td><td><code>feature/perfiles-contenedores</code> → develop</td><td>Perfiles dev/prod, dos Dockerfile, Compose</td><td>CI verde y <code>docker compose up</code> con los tres contenedores <i>healthy</i></td></tr>
+<tr><td>#3</td><td><code>fix/dependencias-vulnerables</code> → feature/ci-calidad</td><td>Tomcat 11.0.25 y Jackson 3.1.7</td><td>OSV-Scanner sin hallazgos y 61 pruebas en verde</td></tr>
+<tr><td>#2</td><td><code>feature/ci-calidad</code> → develop</td><td><code>ci.yml</code>, SonarCloud, política de ramas</td><td>Se aprobó solo después de integrar #3, que corrigió su job rojo</td></tr>
+<tr><td>#4</td><td><code>feature/cd-despliegue</code> → develop</td><td><code>cd.yml</code>, <code>render.yaml</code>, secretos y estrategia</td><td>CI verde; sin secretos en el diff</td></tr>
+<tr><td>#5</td><td><code>feature/rendimiento</code> → develop</td><td>Plan JMeter y <code>rendimiento.yml</code></td><td>Criterio de aceptación cumplido (error &lt; 1 %, p95 &lt; 1 s)</td></tr>
+<tr><td>#6</td><td>develop → <code>main</code></td><td>Release 1.0.0</td><td>Todos los PR anteriores integrados; se etiqueta <code>v1.0.0</code></td></tr></table>
+<p><code>main</code> queda protegida: exige pull request, impide <i>force push</i> y exige que pasen los checks de CI. Como el trabajo es individual, los PR los revisé yo con la lista de criterios de la política; la aprobación de un compañero queda como regla para cuando el repositorio tenga más integrantes.</p>
+
+<h2><span class="n">3</span>Integración continua</h2>
+<p><code>ci.yml</code> se ejecuta en cada push a <code>main</code>, <code>develop</code>, <code>feature/**</code> y <code>fix/**</code>, y en cada pull request hacia <code>main</code> o <code>develop</code>. Los tres primeros jobs corren en paralelo; SonarCloud espera a los dos primeros porque necesita sus reportes de cobertura.</p>
+<table><tr><th style="width:22%">Job</th><th>Qué hace</th><th style="width:21%">Caché / artefacto</th></tr>
+<tr><td>Backend · mvn verify + JaCoCo</td><td>Ejecuta las 43 pruebas unitarias y de camino básico (Surefire) y las 18 de integración (Failsafe, H2). La regla <code>check</code> de JaCoCo rompe el build si líneas o ramas bajan de 80 %. Publica un resumen de cobertura en la página del run.</td><td>Caché de <code>~/.m2</code> por hash de <code>pom.xml</code>; sube clases y <code>jacoco.xml</code></td></tr>
+<tr><td>Frontend · lint, pruebas y build</td><td><code>npm ci</code>, <code>ng lint</code>, <code>ng test --watch=false --code-coverage</code> (24 pruebas) y <code>ng build --configuration production</code>.</td><td>Caché de npm por <code>package-lock.json</code>; sube <code>lcov.info</code></td></tr>
+<tr><td>Seguridad · dependencias</td><td>Maven genera un SBOM CycloneDX con las 80 dependencias resueltas y OSV-Scanner lo compara con la base OSV; cualquier vulnerabilidad detiene el pipeline.</td><td>Caché de Maven</td></tr>
+<tr><td>SonarCloud · quality gate</td><td>Analiza Java y TypeScript con la cobertura de los dos jobs anteriores y espera el veredicto del quality gate (<code>sonar.qualitygate.wait=true</code>).</td><td>Descarga los dos artefactos</td></tr></table>
+
+<div class="g2">
+<figure><div class="crop" style="height:62mm"><img src="../evidencias-u2/gh-ci-fallido.png"></div><figcaption><b>Captura A.</b> Run #5 en <code>feature/ci-calidad</code>: falla el job de dependencias.</figcaption></figure>
+<figure><div class="crop" style="height:62mm"><img src="../evidencias-u2/gh-ci-exitoso.png"></div><figcaption><b>Captura B.</b> Mismo pipeline en <code>fix/dependencias-vulnerables</code>: todo en verde.</figcaption></figure>
+</div>
+
+<h3>Una falla real, su causa y su corrección</h3>
+<table><tr><th style="width:16%">Paso</th><th>Qué pasó</th></tr>
+<tr><td>1 · Falso verde</td><td>La primera versión del job escaneaba <code>backend/pom.xml</code> y respondía «No issues found». Al leer el log apareció <code>Filtered 9 local/unscannable package/s</code>: el <code>pom.xml</code> no declara versiones porque las hereda de <code>spring-boot-starter-parent</code>, así que el escáner descartó todo y <b>no revisó nada</b>.</td></tr>
+<tr><td>2 · Falla</td><td>Se cambió el job para escanear un SBOM generado por Maven con las versiones reales. El run #5 terminó en <span class="mal">rojo</span>: 11 vulnerabilidades, 4 críticas en <code>tomcat-embed-core 11.0.24</code> (Captura H).</td></tr>
+<tr><td>3 · Corrección</td><td>Rama <code>fix/dependencias-vulnerables</code> (PR #3): <code>tomcat.version=11.0.25</code> y <code>jackson-bom.version=3.1.7</code> en el <code>pom.xml</code>. Las 61 pruebas siguen pasando y el job vuelve a <span class="ok">verde</span> (Captura B).</td></tr></table>
+<p>La lección fue que un check en verde no prueba nada si no se mira qué analizó: el primer escaneo «aprobaba» un backend con cuatro fallas críticas.</p>
+
+<h3>Análisis estático con SonarCloud</h3>
+<div class="g2" style="align-items:start">
+<figure><div class="crop" style="height:43mm"><img src="../evidencias-u2/sonar-resumen.png"></div><figcaption><b>Captura C.</b> SonarCloud, proyecto <code>VederQC_bibliotech-u1</code>, rama <code>main</code>: quality gate <i>Passed</i>.</figcaption></figure>
+<div><p style="margin-top:0"><code>sonar-project.properties</code> declara las fuentes Java y TypeScript, excluye las pruebas del cálculo y apunta a <code>jacoco.xml</code> y <code>lcov.info</code>. Se desactivó el <i>Automatic Analysis</i> de SonarCloud para que el análisis lo haga el pipeline, que es el único que tiene la cobertura.</p>
+<table><tr><th>Métrica (main)</th><th>Valor</th></tr>
+<tr><td>Quality gate «Sonar way»</td><td class="ok">Passed</td></tr>
+<tr><td>Cobertura</td><td>97,1 %</td></tr>
+<tr><td>Seguridad · Fiabilidad · Mantenibilidad</td><td>A · A · A</td></tr>
+<tr><td>Bugs · vulnerabilidades · code smells</td><td>0 · 0 · 0</td></tr>
+<tr><td>Duplicación</td><td>0,0 % (931 líneas)</td></tr></table></div>
+</div>
+<p>En los PR #2 a #6 este job terminó en rojo porque aún no existía el secreto <code>SONAR_TOKEN</code>. Tras crear el proyecto y registrar el token en GitHub Secrets, el run sobre <code>main</code> pasó los cuatro jobs y el gate quedó aprobado.</p>
+
+<h2><span class="n">4</span>Contenedores</h2>
+<div class="g2" style="break-inside:avoid">
+<div><h3 style="margin-top:0">backend/Dockerfile</h3>
+<table><tr><th>Etapa</th><th>Contenido</th></tr>
+<tr><td><b>build</b><br><code>eclipse-temurin:21-jdk-alpine</code></td><td>Copia primero <code>pom.xml</code> y el wrapper y ejecuta <code>dependency:go-offline</code>: esa capa queda en caché y solo se repite si cambia el <code>pom</code>. Luego copia <code>src/</code> y empaqueta el JAR (las pruebas ya corrieron en CI).</td></tr>
+<tr><td><b>runtime</b><br><code>eclipse-temurin:21-jre-alpine</code></td><td>Solo el JRE y el JAR; usuario <code>biblio</code> sin privilegios; <code>SPRING_PROFILES_ACTIVE=prod</code>; <code>MaxRAMPercentage=75</code>; <code>HEALTHCHECK</code> sobre <code>/api/libros</code>.</td></tr></table></div>
+<div><h3 style="margin-top:0">frontend/Dockerfile</h3>
+<table><tr><th>Etapa</th><th>Contenido</th></tr>
+<tr><td><b>build</b><br><code>node:24-alpine</code></td><td><code>npm ci</code> en una capa propia y <code>ng build --configuration production</code>. <code>node_modules</code> no llega a la imagen final.</td></tr>
+<tr><td><b>runtime</b><br><code>nginx:1.27-alpine</code></td><td>Sirve <code>dist/</code> y reenvía <code>/api/</code> al backend. La configuración es una plantilla que Nginx completa al arrancar con <code>PORT</code> y <code>BACKEND_URL</code>: la misma imagen sirve en Compose y en Render.</td></tr></table></div>
+</div>
+<p>Resultado: imagen del backend de 402 MB y del frontend de 74 MB; en la del frontend no queda Node ni el código fuente, solo los archivos compilados y Nginx.</p>
+
+<h3>docker-compose.yml y sus variables</h3>
+<table><tr><th>Servicio</th><th>Variables (vienen de <code>.env</code>)</th><th>Arranque</th></tr>
+<tr><td><code>db</code> · postgres:17</td><td><code>POSTGRES_DB</code>, <code>POSTGRES_USER</code>, <code>POSTGRES_PASSWORD</code> (obligatorias: <code>${VAR:?}</code> detiene Compose si faltan)</td><td>Carga <code>database/init.sql</code>; healthcheck <code>pg_isready</code></td></tr>
+<tr><td><code>backend</code></td><td><code>SPRING_PROFILES_ACTIVE</code>, <code>DB_HOST=db</code>, <code>DB_PORT</code>, <code>DB_NAME</code>, <code>DB_USERNAME</code>, <code>DB_PASSWORD</code></td><td>Espera a <code>db</code> <i>healthy</i>; puerto 8080</td></tr>
+<tr><td><code>frontend</code></td><td><code>BACKEND_URL=http://backend:8080</code></td><td>Espera a <code>backend</code> <i>healthy</i>; puerto 4200 → 80</td></tr></table>
+<p>En el repositorio solo está <code>.env.example</code>, con valores de ejemplo; <code>.env</code> está en <code>.gitignore</code>. <code>docker-compose.release.yml</code> levanta lo mismo sin compilar, descargando las imágenes publicadas con la versión de <code>VERSION</code>.</p>
+<figure><img src="../evidencias-u2/t-compose-ps.png" style="width:88%"><figcaption><b>Captura D.</b> Tras <code>docker compose up -d --build</code>: los tres contenedores en estado <i>healthy</i>. En el log del backend aparece <i>The following 1 profile is active: "prod"</i> y <code>http://localhost:4200/api/libros</code> responde 200 a través de Nginx.</figcaption></figure>
+
+<h2><span class="n">5</span>Entrega: versiones, secretos y estrategia</h2>
+<h3>Versionado e imágenes</h3>
+<p><code>cd.yml</code> se dispara con cada push a <code>main</code> y con cada etiqueta <code>vX.Y.Z</code>. Construye las dos imágenes con Buildx (caché en GitHub Actions) y las publica en <code>ghcr.io/vederqc/bibliotech-backend</code> y <code>ghcr.io/vederqc/bibliotech-frontend</code> con <code>docker/metadata-action</code>:</p>
+<table><tr><th>Evento</th><th>Etiquetas publicadas</th><th>Para qué</th></tr>
+<tr><td>tag <code>v1.0.0</code></td><td><code>1.0.0</code>, <code>1.0</code></td><td>Versión inmutable que se entrega y a la que se puede volver</td></tr>
+<tr><td>push a <code>main</code></td><td><code>sha-xxxxxxx</code>, <code>latest</code></td><td>Trazabilidad commit → imagen; <code>latest</code> para pruebas rápidas</td></tr></table>
+<p>El despliegue usa siempre la etiqueta exacta (nunca <code>latest</code>), así lo que corre en producción se puede rastrear hasta un commit.</p>
+
+<h3>Secretos y perfiles</h3>
+<table><tr><th>Valor</th><th>Dónde vive</th></tr>
+<tr><td>Clave de PostgreSQL local</td><td><code>.env</code>, fuera de Git</td></tr>
+<tr><td>Clave de PostgreSQL en la nube</td><td>La genera Render y la inyecta en <code>DB_PASSWORD</code></td></tr>
+<tr><td><code>SONAR_TOKEN</code>, <code>RENDER_HOOK_BACKEND</code>, <code>RENDER_HOOK_FRONTEND</code></td><td>GitHub Secrets</td></tr>
+<tr><td>Token para publicar imágenes</td><td><code>GITHUB_TOKEN</code> automático, con permiso <code>packages: write</code> solo en <code>cd.yml</code></td></tr></table>
+<p><b>Perfiles de Spring:</b> <code>dev</code> (por defecto) apunta a <code>localhost:5432</code> con <code>show-sql</code> y log DEBUG; <code>prod</code> toma la conexión solo de <code>DB_*</code> <b>sin valores por defecto</b> (si falta una variable la aplicación no arranca), limita el pool a 5 conexiones y oculta las trazas en los errores. Las pruebas usan H2 en memoria. El repositorio no contiene ninguna contraseña ni token.</p>
+
+<h3>Estrategia elegida: blue-green con verificación de salud</h3>
+<p>BiblioTech corre <b>una instancia</b> por servicio, así que un <i>rolling</i> se reduce a apagar y prender, con corte. Un <i>canary</i> necesita repartir tráfico entre versiones y suficiente volumen para comparar métricas; el tráfico de una biblioteca universitaria no lo da. Blue-green sí encaja: la versión nueva arranca junto a la actual y el tráfico solo cambia cuando responde 200 en su health check. <code>cd.yml</code> despliega primero el backend, espera a que <code>/api/libros</code> responda y luego el frontend, y termina con una prueba de humo por HTTPS.</p>
+<table><tr><th>Si…</th><th>Rollback</th></tr>
+<tr><td>La versión nueva no pasa el health check</td><td>Automático: el tráfico no se cambia y sigue la anterior</td></tr>
+<tr><td>Pasa el health check pero tiene un error funcional</td><td><i>Actions → CD → Run workflow</i> con <code>version=1.0.0</code> (o <code>sha-…</code>): despliega esa imagen ya publicada sin reconstruir (~3 min)</td></tr>
+<tr><td>Base de datos</td><td><code>ddl-auto=update</code> solo agrega tablas o columnas, así que la versión anterior sigue funcionando con el esquema nuevo</td></tr></table>
+<h3>Despliegue en Render con HTTPS</h3>
+<p>El Blueprint <code>render.yaml</code> creó la base <code>bibliotech-pg</code> y los dos servicios a partir de las imágenes de GHCR. Render emite el certificado TLS, así que ambos responden solo por HTTPS. El frontend reenvía <code>/api/</code> al backend por HTTPS (<code>BACKEND_URL</code>), por lo que el navegador ve un único origen y no hace falta CORS. Los Deploy Hooks quedaron como secretos y las URL públicas como variables del repositorio (<code>URL_BACKEND</code>, <code>URL_FRONTEND</code>).</p>
+<div class="g2">
+<figure><div class="crop" style="height:30mm"><img src="../evidencias-u2/gh-cd-exitoso.png" style="margin-top:-10.5mm"></div><figcaption><b>Captura E.</b> CD #3 lanzado a mano con <code>version=1.0.0</code>: no reconstruye (job de imágenes omitido), despliega la imagen publicada y la prueba de humo responde 200 en <code>/</code> y <code>/api/libros</code>. Es el mismo camino que usa un rollback.</figcaption></figure>
+<figure><div class="crop" style="height:30mm"><img src="../evidencias-u2/render-app.png" style="margin-top:-30.5mm"></div><figcaption><b>Captura F.</b> <code>https://bibliotech-web-vqc.onrender.com/libros</code>: catálogo servido por Nginx con datos que vienen del backend y PostgreSQL de Render.</figcaption></figure>
+</div>
+<table><tr><th>URL pública</th><th>Comprobación</th></tr>
+<tr><td><code>https://bibliotech-web-vqc.onrender.com</code></td><td>200; cabeceras <code>X-Frame-Options: DENY</code> y <code>Referrer-Policy</code> de la plantilla Nginx</td></tr>
+<tr><td><code>https://bibliotech-api-vqc.onrender.com/api/libros</code></td><td>200 con perfil <code>prod</code>; health check del servicio en Render</td></tr></table>
+<p>El plan gratuito apaga los servicios tras 15 minutos sin tráfico; la primera petición después tarda cerca de un minuto. Por eso la prueba de humo de <code>cd.yml</code> reintenta hasta 30 veces antes de marcar el despliegue como fallido.</p>
+
+<h2><span class="n">6</span>Rendimiento y seguridad</h2>
+<h3>JMeter: catálogo y préstamos con 50 usuarios</h3>
+<p><code>performance/bibliotech-carga.jmx</code> simula estudiantes reales: cada usuario virtual se registra una vez y luego repite el ciclo <b>consultar catálogo → pedir préstamo → devolver</b>, con una pausa de 0,3 a 0,8 s. Devolver el libro en cada ciclo evita que la regla de máximo 3 préstamos produzca errores que no son de rendimiento. Un hilo de preparación crea un libro con un millón de ejemplares para que el stock no se agote. <code>rendimiento.yml</code> levanta el sistema completo con Docker Compose dentro del runner y lanza la carga contra Nginx (puerto 4200), igual que un navegador. Configuración: 50 usuarios, rampa de 30 s, 120 s de duración.</p>
+<table><tr><th>Petición</th><th>Muestras</th><th>Error</th><th>Media</th><th>p95</th><th>Rendimiento</th></tr>
+<tr><td><code>GET /api/libros</code></td><td>3 169</td><td class="ok">0 %</td><td>2 ms</td><td>6 ms</td><td>26,6 req/s</td></tr>
+<tr><td><code>POST /api/prestamos</code></td><td>3 146</td><td class="ok">0 %</td><td>4 ms</td><td>9 ms</td><td>26,5 req/s</td></tr>
+<tr><td><code>PUT /api/prestamos/{id}/devolucion</code></td><td>3 130</td><td class="ok">0 %</td><td>3 ms</td><td>6 ms</td><td>26,4 req/s</td></tr>
+<tr><td><b>Total</b> (incluye registro de 50 estudiantes)</td><td>9 496</td><td class="ok">0 %</td><td>3 ms</td><td>7 ms</td><td>78,5 req/s</td></tr></table>
+<p><b>Criterio de aceptación:</b> error &lt; 1 % y p95 &lt; 1000 ms en las dos peticiones del enunciado; el workflow falla si no se cumple. Se cumplió con amplio margen. El POST es el más lento porque hace cuatro consultas (libro, estudiante, préstamos activos) y dos escrituras en una transacción. Este resultado mide la aplicación en un runner de 4 núcleos; en el plan gratuito de Render (0,1 CPU) la latencia será mayor, por lo que conviene repetir el plan contra la URL pública con <code>-Jprotocolo=https</code>.</p>
+<figure><div class="crop" style="height:47mm"><img src="../evidencias-u2/gh-rendimiento.png" style="margin-top:-104mm"></div><figcaption><b>Captura G.</b> Run del workflow <i>Rendimiento</i>: resultados por petición y reporte HTML de JMeter guardado como artefacto.</figcaption></figure>
+
+<h3>Escaneo de dependencias del backend</h3>
+<figure><img src="../evidencias-u2/t-osv-antes.png"><figcaption><b>Captura H.</b> OSV-Scanner sobre el SBOM antes de la corrección: 11 vulnerabilidades en 3 paquetes.</figcaption></figure>
+<table><tr><th>Paquete</th><th>Hallazgos</th><th>Riesgo para BiblioTech</th><th>Acción</th></tr>
+<tr><td><code>tomcat-embed-core 11.0.24</code></td><td><span class="tag" style="background:#b5432b">4 críticas</span> CVE-2026-65905, -65637, -65182, -68525 (CVSS 9,1–9,8): evasión de autenticación DIGEST/FORM, control de acceso y SNI en HTTP/2</td><td>Tomcat atiende todas las peticiones de la API; aunque BiblioTech no usa DIGEST ni FORM, el servidor expuesto queda vulnerable</td><td><code>tomcat.version=11.0.25</code></td></tr>
+<tr><td><code>jackson-databind 3.1.5</code></td><td><span class="tag" style="background:#d9a441">3 altas, 2 medias</span> CVE-2026-91777, -68497, -91776, -83557, -19032: denegación de servicio y validación de tipos</td><td>Jackson lee el JSON de cada <code>POST</code>: un cuerpo malicioso podría agotar CPU o memoria</td><td><code>jackson-bom.version=3.1.7</code></td></tr>
+<tr><td><code>jackson-core 3.1.5</code></td><td><span class="tag" style="background:#d9a441">2 altas</span> CVE-2026-89425, -89407: ReDoS al leer números</td><td>Igual que el anterior</td><td>Incluido en el BOM 3.1.7</td></tr></table>
+<figure><img src="../evidencias-u2/t-osv-despues.png"><figcaption><b>Captura I.</b> Mismo escaneo tras la corrección: las mismas 80 dependencias, «No issues found».</figcaption></figure>
+<p>Estas dependencias pertenecen a OWASP Top 10 A06 (componentes vulnerables y desactualizados). Como el escaneo corre en cada PR, una vulnerabilidad nueva publicada mañana pondrá el pipeline en rojo sin que nadie tenga que acordarse de revisarlo.</p>
+
+<h2><span class="n">7</span>Cierre</h2>
+<p>El aporte principal de esta unidad es que BiblioTech ya no depende de que alguien recuerde ejecutar las pruebas: cada cambio pasa por los mismos cuatro controles antes de integrarse, y lo que llega a <code>main</code> se convierte en imágenes versionadas y se despliega en Render por HTTPS sin intervención manual. El hallazgo más útil vino de desconfiar de un check en verde: el primer escaneo aprobaba sin haber revisado nada, y corregirlo destapó cuatro vulnerabilidades críticas que se resolvieron antes de publicar la v1.0.0.</p>
+</body></html>
