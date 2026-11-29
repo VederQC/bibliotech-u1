@@ -1,4 +1,4 @@
-# BiblioTech V2 — PC08
+# BiblioTech V2
 
 Sistema de préstamos de biblioteca (Spring Boot 4 + Angular 22 + PostgreSQL) y su **estrategia integral de pruebas** (Producto Académico U1).
 
